@@ -17,7 +17,7 @@
       background-color: #f8fafc;
       color: #0f172a;
       scroll-behavior: smooth;
-      transition: background-color 0.45s ease, color 0.45s ease;
+      transition: background-color 0.4s ease, color 0.4s ease;
     }
 
     /* Thanh cuộn tinh gọn cho bảng điều hướng câu hỏi */
@@ -49,44 +49,74 @@
     }
 
     /* =====================================================================
-       HỆ THỐNG CHUYỂN ĐỔI GIAO DIỆN PHONG CẢNH TƯƠNG TÁC (QUIZ THEMES)
+       HỆ THỐNG CHUYỂN ĐỔI PHONG CẢNH TƯƠNG TÁC (3 OPTION BACKGROUND)
        ===================================================================== */
 
-    /* Lớp nền trang trí phong cảnh cố định phía sau (không cản thao tác) */
+    /* Lớp nền phong cảnh cố định phía sau toàn trang (Live Preview + Quiz) */
     #quiz-ambient-bg {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 0;
-      opacity: 0;
-      transition: opacity 0.5s ease, background 0.5s ease;
-    }
-
-    body[data-quiz-theme] #quiz-ambient-bg {
       opacity: 1;
+      transition: background 0.4s ease, opacity 0.4s ease;
     }
 
-    /* Chuyển đổi mượt 0.45s cho các thành phần trong màn hình làm bài */
+    /* Hiệu ứng chuyển đổi mượt mà 0.4s cho toàn bộ khung giao diện */
     header,
     #quiz-theme-bar,
-    .quiz-surface,
+    .landscape-surface,
+    .landscape-subcard,
+    .home-theme-card,
+    .home-secondary-btn,
     .quiz-option-btn,
     .quiz-option-badge,
     .quiz-matrix-btn,
     .quiz-chapter-badge,
     .quiz-save-btn,
-    .quiz-secondary-btn,
-    .quiz-subcard {
+    .quiz-secondary-btn {
       transition:
-        background-color 0.45s ease,
-        background 0.45s ease,
-        color 0.45s ease,
-        border-color 0.45s ease,
-        box-shadow 0.45s ease,
+        background-color 0.4s ease,
+        background 0.4s ease,
+        color 0.4s ease,
+        border-color 0.4s ease,
+        box-shadow 0.4s ease,
         transform 0.2s ease;
     }
 
-    /* --- THANH SEGMENTED CONTROL / SLIDING PILL SWITCH --- */
+    /* --- THẺ CHỌN PHONG CẢNH TRÊN TRANG CHỦ (HOME SCREEN) --- */
+    .home-theme-card {
+      position: relative;
+      text-align: left;
+      border-radius: 1rem;
+      padding: 0.95rem 1rem;
+      border: 2px solid rgba(203, 213, 225, 0.85);
+      background-color: rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .home-theme-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .home-theme-card:active {
+      transform: scale(0.985);
+    }
+
+    .home-theme-check {
+      opacity: 0;
+      transform: scale(0.75);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .home-theme-card.active .home-theme-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* --- THANH GẠT SEGMENTED CONTROL / SLIDING PILL TRONG PHÒNG THI --- */
     .theme-segmented-control {
       position: relative;
       display: inline-grid;
@@ -96,7 +126,7 @@
       background: rgba(241, 245, 249, 0.9);
       border: 1px solid rgba(203, 213, 225, 0.85);
       box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
-      transition: background 0.45s ease, border-color 0.45s ease;
+      transition: background 0.4s ease, border-color 0.4s ease;
     }
 
     .theme-pill-slider {
@@ -109,9 +139,9 @@
       background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
       box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35);
       transition:
-        transform 0.45s cubic-bezier(0.34, 1.45, 0.64, 1),
-        background 0.45s ease,
-        box-shadow 0.45s ease;
+        transform 0.4s cubic-bezier(0.34, 1.45, 0.64, 1),
+        background 0.4s ease,
+        box-shadow 0.4s ease;
       z-index: 1;
       pointer-events: none;
     }
@@ -123,7 +153,7 @@
       align-items: center;
       justify-content: center;
       gap: 0.35rem;
-      padding: 0.45rem 0.85rem;
+      padding: 0.42rem 0.85rem;
       border-radius: 9999px;
       font-size: 0.78rem;
       font-weight: 700;
@@ -143,9 +173,9 @@
 
     @media (max-width: 420px) {
       .theme-seg-btn {
-        padding: 0.42rem 0.45rem;
-        font-size: 0.7rem;
-        gap: 0.22rem;
+        padding: 0.4rem 0.42rem;
+        font-size: 0.69rem;
+        gap: 0.2rem;
       }
     }
 
@@ -165,21 +195,32 @@
     }
 
     body[data-quiz-theme="beach"] header {
-      background-color: rgba(255, 253, 246, 0.86);
+      background-color: rgba(255, 253, 246, 0.88);
       border-color: rgba(217, 179, 108, 0.42);
     }
 
     body[data-quiz-theme="beach"] #quiz-theme-bar,
-    body[data-quiz-theme="beach"] .quiz-surface {
-      background-color: rgba(255, 253, 247, 0.86);
+    body[data-quiz-theme="beach"] .landscape-surface {
+      background-color: rgba(255, 253, 247, 0.88);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border-color: rgba(217, 179, 108, 0.48);
       box-shadow: 0 10px 26px -6px rgba(14, 116, 144, 0.1), 0 4px 12px -4px rgba(180, 130, 50, 0.08);
     }
 
+    body[data-quiz-theme="beach"] .landscape-subcard {
+      background-color: rgba(255, 251, 235, 0.82);
+      border-color: rgba(217, 179, 108, 0.4);
+    }
+
+    body[data-quiz-theme="beach"] .home-theme-card.active {
+      border-color: #0284c7;
+      background: linear-gradient(145deg, rgba(224, 242, 254, 0.92), rgba(254, 249, 195, 0.92));
+      box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.22);
+    }
+
     body[data-quiz-theme="beach"] .theme-segmented-control {
-      background: rgba(254, 243, 199, 0.7);
+      background: rgba(254, 243, 199, 0.72);
       border-color: rgba(217, 179, 108, 0.5);
     }
 
@@ -195,13 +236,13 @@
     }
 
     body[data-quiz-theme="beach"] .quiz-option-btn:not(:disabled) {
-      background-color: rgba(255, 255, 255, 0.82);
+      background-color: rgba(255, 255, 255, 0.85);
       border-color: rgba(203, 213, 225, 0.9);
       color: #1e293b;
     }
 
     body[data-quiz-theme="beach"] .quiz-option-btn:not(:disabled):hover {
-      background-color: rgba(224, 242, 254, 0.72);
+      background-color: rgba(224, 242, 254, 0.75);
       border-color: #38bdf8;
     }
 
@@ -240,18 +281,28 @@
     }
 
     body[data-quiz-theme="meadow"] header {
-      background-color: rgba(252, 255, 249, 0.86);
+      background-color: rgba(252, 255, 249, 0.88);
       border-color: rgba(134, 239, 172, 0.55);
     }
 
     body[data-quiz-theme="meadow"] #quiz-theme-bar,
-    body[data-quiz-theme="meadow"] .quiz-surface {
-      background-color: rgba(255, 255, 255, 0.88);
+    body[data-quiz-theme="meadow"] .landscape-surface {
+      background-color: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border-color: rgba(74, 222, 128, 0.5);
-      border-radius: 1.25rem;
       box-shadow: 0 10px 26px -6px rgba(22, 101, 52, 0.1), 0 4px 12px -4px rgba(101, 163, 13, 0.08);
+    }
+
+    body[data-quiz-theme="meadow"] .landscape-subcard {
+      background-color: rgba(240, 253, 244, 0.85);
+      border-color: rgba(134, 239, 172, 0.5);
+    }
+
+    body[data-quiz-theme="meadow"] .home-theme-card.active {
+      border-color: #16a34a;
+      background: linear-gradient(145deg, rgba(254, 252, 232, 0.95), rgba(220, 252, 231, 0.95));
+      box-shadow: 0 8px 20px -4px rgba(22, 163, 74, 0.22);
     }
 
     body[data-quiz-theme="meadow"] .theme-segmented-control {
@@ -271,13 +322,13 @@
     }
 
     body[data-quiz-theme="meadow"] .quiz-option-btn:not(:disabled) {
-      background-color: rgba(247, 254, 249, 0.88);
+      background-color: rgba(247, 254, 249, 0.9);
       border-color: rgba(187, 247, 208, 0.95);
       color: #14281d;
     }
 
     body[data-quiz-theme="meadow"] .quiz-option-btn:not(:disabled):hover {
-      background-color: rgba(220, 252, 231, 0.78);
+      background-color: rgba(220, 252, 231, 0.8);
       border-color: #22c55e;
     }
 
@@ -346,13 +397,41 @@
     }
 
     body[data-quiz-theme="starry"] #quiz-theme-bar,
-    body[data-quiz-theme="starry"] .quiz-surface {
-      background-color: rgba(15, 23, 42, 0.66);
+    body[data-quiz-theme="starry"] .landscape-surface {
+      background-color: rgba(15, 23, 42, 0.68);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-color: rgba(129, 140, 248, 0.36);
       box-shadow: 0 12px 32px rgba(2, 6, 23, 0.65), 0 0 24px rgba(99, 102, 241, 0.16);
       color: #f8fafc;
+    }
+
+    body[data-quiz-theme="starry"] .landscape-subcard {
+      background-color: rgba(30, 41, 59, 0.72);
+      border-color: rgba(129, 140, 248, 0.26);
+      color: #e2e8f0;
+    }
+
+    body[data-quiz-theme="starry"] .home-theme-card {
+      background-color: rgba(30, 41, 59, 0.72);
+      border-color: rgba(148, 163, 184, 0.28);
+      color: #f1f5f9;
+    }
+
+    body[data-quiz-theme="starry"] .home-theme-card.active {
+      border-color: #818cf8;
+      background: linear-gradient(145deg, rgba(49, 46, 129, 0.85), rgba(30, 27, 75, 0.92));
+      box-shadow: 0 0 20px rgba(129, 140, 248, 0.35);
+    }
+
+    body[data-quiz-theme="starry"] .home-secondary-btn {
+      background-color: rgba(30, 41, 59, 0.82);
+      border-color: rgba(129, 140, 248, 0.35);
+      color: #f8fafc;
+    }
+    body[data-quiz-theme="starry"] .home-secondary-btn:hover {
+      background-color: rgba(51, 65, 85, 0.88);
+      border-color: #fbbf24;
     }
 
     body[data-quiz-theme="starry"] .theme-segmented-control {
@@ -376,19 +455,20 @@
     }
 
     body[data-quiz-theme="starry"] .quiz-theme-label,
-    body[data-quiz-theme="starry"] .quiz-surface .text-slate-900,
-    body[data-quiz-theme="starry"] .quiz-surface .text-slate-800 {
+    body[data-quiz-theme="starry"] .landscape-surface .text-slate-900,
+    body[data-quiz-theme="starry"] .landscape-surface .text-slate-800,
+    body[data-quiz-theme="starry"] .landscape-surface .text-slate-700 {
       color: #f8fafc;
     }
 
     body[data-quiz-theme="starry"] .quiz-theme-sublabel,
-    body[data-quiz-theme="starry"] .quiz-surface .text-slate-600,
-    body[data-quiz-theme="starry"] .quiz-surface .text-slate-500 {
+    body[data-quiz-theme="starry"] .landscape-surface .text-slate-600,
+    body[data-quiz-theme="starry"] .landscape-surface .text-slate-500 {
       color: #cbd5e1;
     }
 
-    body[data-quiz-theme="starry"] .quiz-surface .border-slate-100,
-    body[data-quiz-theme="starry"] .quiz-surface .border-slate-200 {
+    body[data-quiz-theme="starry"] .landscape-surface .border-slate-100,
+    body[data-quiz-theme="starry"] .landscape-surface .border-slate-200 {
       border-color: rgba(148, 163, 184, 0.22);
     }
 
@@ -462,12 +542,6 @@
       color: #94a3b8;
     }
 
-    body[data-quiz-theme="starry"] .quiz-subcard {
-      background-color: rgba(30, 41, 59, 0.72);
-      border-color: rgba(129, 140, 248, 0.26);
-      color: #e2e8f0;
-    }
-
     body[data-quiz-theme="starry"] .quiz-matrix-unanswered {
       background-color: rgba(30, 41, 59, 0.78);
       border-color: rgba(148, 163, 184, 0.32);
@@ -533,7 +607,7 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-800">
 
-  <!-- Lớp nền phong cảnh động cho Màn hình Làm bài -->
+  <!-- Lớp nền phong cảnh động cho toàn trang (Live Preview ở Home & Quiz) -->
   <div id="quiz-ambient-bg" aria-hidden="true"></div>
 
   <!-- Lớp chứa hiệu ứng hạt (hải sản, hoa, sao) khi click chọn đáp án -->
@@ -583,13 +657,13 @@
   <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
     <!-- -------------------------------------------------------------------
-         MÀN HÌNH 1: TRANG CHỦ (HOME SCREEN)
+         MÀN HÌNH 1: TRANG CHỦ / CHUẨN BỊ VÀO THI (HOME SCREEN)
          ------------------------------------------------------------------- -->
     <section id="screen-home" class="max-w-4xl mx-auto">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10">
+      <div class="landscape-surface bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10">
         <!-- Nhãn môn học -->
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-4">
-          <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+        <div class="quiz-chapter-badge inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-4">
+          <span class="w-2 h-2 rounded-full bg-current"></span>
           Ngân hàng ôn tập học phần Lịch sử Đảng Cộng sản Việt Nam
         </div>
 
@@ -602,7 +676,7 @@
 
         <!-- Thống kê tổng quan ngân hàng đề -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="landscape-subcard p-4 rounded-xl bg-slate-50 border border-slate-200/80">
             <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Ngân hàng câu hỏi</div>
             <div class="flex items-baseline gap-2">
               <span id="stat-total-questions" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
@@ -610,18 +684,18 @@
             </div>
           </div>
 
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="landscape-subcard p-4 rounded-xl bg-slate-50 border border-slate-200/80">
             <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Số chương hiện có</div>
             <div class="flex items-baseline gap-2">
-              <span id="stat-total-chapters" class="text-2xl sm:text-3xl font-extrabold text-indigo-600">0</span>
+              <span id="stat-total-chapters" class="text-2xl sm:text-3xl font-extrabold text-indigo-500">0</span>
               <span class="text-sm text-slate-500">chương kiến thức</span>
             </div>
           </div>
 
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="landscape-subcard p-4 rounded-xl bg-slate-50 border border-slate-200/80">
             <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Cấu trúc mỗi đề thi</div>
             <div class="flex items-baseline gap-2">
-              <span id="stat-exam-size" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">50</span>
+              <span id="stat-exam-size" class="text-2xl sm:text-3xl font-extrabold text-emerald-500">50</span>
               <span class="text-sm text-slate-500">câu (chia đều chương)</span>
             </div>
           </div>
@@ -635,6 +709,83 @@
           </div>
         </div>
 
+        <!-- =================================================================
+             CHỌN KHÔNG GIAN ÔN THI (3 OPTION BACKGROUND + LIVE PREVIEW)
+             ================================================================= -->
+        <div class="mb-8 pt-6 border-t border-slate-200/70">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <div class="flex items-center gap-2">
+              <span class="text-base leading-none">🎨</span>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Chọn không gian ôn thi</h2>
+            </div>
+            <span class="quiz-chapter-badge text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">
+              Xem trước trực tiếp • Tự động lưu
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" role="radiogroup" aria-label="Chọn không gian ôn thi">
+            <!-- OPTION 1: BỜ CÁT TRẮNG -->
+            <button
+              type="button"
+              role="radio"
+              aria-checked="true"
+              data-home-theme-card="beach"
+              onclick="setQuizTheme('beach')"
+              class="home-theme-card active"
+            >
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-2xl leading-none">🏖️</span>
+                <span class="home-theme-check inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-sky-600 text-white">
+                  ✓ Đang chọn
+                </span>
+              </div>
+              <div class="font-bold text-sm text-slate-900 mb-0.5">Bờ cát trắng</div>
+              <p class="text-xs text-slate-500 leading-snug mb-2.5">Cát vàng dịu mắt, sóng biển thư giãn &amp; hiệu ứng hải sản</p>
+              <div class="h-2 w-full rounded-full" style="background: linear-gradient(90deg, #7dd3fc 0%, #fef08a 100%);"></div>
+            </button>
+
+            <!-- OPTION 2: THẢO NGUYÊN HOA -->
+            <button
+              type="button"
+              role="radio"
+              aria-checked="false"
+              data-home-theme-card="meadow"
+              onclick="setQuizTheme('meadow')"
+              class="home-theme-card"
+            >
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-2xl leading-none">🌸</span>
+                <span class="home-theme-check inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-600 text-white">
+                  ✓ Đang chọn
+                </span>
+              </div>
+              <div class="font-bold text-sm text-slate-900 mb-0.5">Thảo nguyên hoa</div>
+              <p class="text-xs text-slate-500 leading-snug mb-2.5">Cỏ non tươi mát, ánh nắng nhẹ &amp; hiệu ứng hoa nở</p>
+              <div class="h-2 w-full rounded-full" style="background: linear-gradient(90deg, #fef08a 0%, #4ade80 100%);"></div>
+            </button>
+
+            <!-- OPTION 3: BẦU TRỜI SAO -->
+            <button
+              type="button"
+              role="radio"
+              aria-checked="false"
+              data-home-theme-card="starry"
+              onclick="setQuizTheme('starry')"
+              class="home-theme-card"
+            >
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-2xl leading-none">✨</span>
+                <span class="home-theme-check inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-500 text-white">
+                  ✓ Đang chọn
+                </span>
+              </div>
+              <div class="font-bold text-sm text-slate-900 mb-0.5">Bầu trời sao</div>
+              <p class="text-xs text-slate-500 leading-snug mb-2.5">Đêm sao huyền bí, kính mờ dịu mắt &amp; sao băng</p>
+              <div class="h-2 w-full rounded-full" style="background: linear-gradient(90deg, #0f172a 0%, #4f46e5 55%, #fde047 100%);"></div>
+            </button>
+          </div>
+        </div>
+
         <!-- 2 NÚT CHỨC NĂNG CHÍNH -->
         <div class="flex flex-col sm:flex-row gap-4">
           <button onclick="startNewQuiz()" class="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-base shadow-md shadow-indigo-600/20 transition cursor-pointer">
@@ -645,7 +796,7 @@
             <span id="btn-start-label">Bắt đầu làm bài (50 câu)</span>
           </button>
 
-          <button onclick="navigateTo('saved')" class="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-white hover:bg-amber-50/60 active:scale-[0.99] text-slate-800 font-bold text-base border-2 border-slate-200 hover:border-amber-300 transition cursor-pointer">
+          <button onclick="navigateTo('saved')" class="home-secondary-btn flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-white hover:bg-amber-50/60 active:scale-[0.99] text-slate-800 font-bold text-base border-2 border-slate-200 hover:border-amber-300 cursor-pointer">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-500 fill-amber-500" viewBox="0 0 24 24">
               <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
             </svg>
@@ -657,7 +808,7 @@
         <!-- Nút phụ trợ: Nạp nhanh dữ liệu JSON từ giao diện -->
         <div class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
           <span>Dữ liệu được lưu cục bộ an toàn trên trình duyệt (localStorage).</span>
-          <button onclick="toggleImportModal(true)" class="text-indigo-600 hover:text-indigo-800 font-semibold underline underline-offset-2 cursor-pointer">
+          <button onclick="toggleImportModal(true)" class="text-indigo-500 hover:text-indigo-400 font-semibold underline underline-offset-2 cursor-pointer">
             + Nhập thêm / Cập nhật mảng JSON câu hỏi
           </button>
         </div>
@@ -670,7 +821,7 @@
     <section id="screen-quiz" class="hidden">
 
       <!-- =================================================================
-           THANH CÔNG CỤ CHUYỂN ĐỔI GIAO DIỆN PHONG CẢNH TƯƠNG TÁC
+           THANH GẠT ĐỔI NHANH PHONG CẢNH (ĐỒNG BỘ VỚI TRANG CHỦ)
            ================================================================= -->
       <div id="quiz-theme-bar" class="mb-6 bg-white/90 border border-slate-200 rounded-2xl px-4 py-3 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div class="flex items-center gap-2.5">
@@ -682,7 +833,7 @@
         </div>
 
         <!-- Nút trượt Segmented Control / Sliding Pill Switch -->
-        <div class="theme-segmented-control w-full sm:w-auto" role="tablist" aria-label="Chọn giao diện phong cảnh làm bài">
+        <div class="theme-segmented-control w-full sm:w-auto" role="tablist" aria-label="Đổi nhanh phong cảnh làm bài">
           <div id="theme-pill-slider" class="theme-pill-slider"></div>
 
           <button type="button" role="tab" aria-selected="true" data-theme-btn="beach" onclick="setQuizTheme('beach')" class="theme-seg-btn active">
@@ -696,14 +847,14 @@
           </button>
 
           <button type="button" role="tab" aria-selected="false" data-theme-btn="starry" onclick="setQuizTheme('starry')" class="theme-seg-btn">
-            <span>🌌</span>
+            <span>✨</span>
             <span>Bầu trời sao</span>
           </button>
         </div>
       </div>
 
       <!-- Bảng kết quả tổng hợp (CHỈ HIỆN SAU KHI BẤM NỘP BÀI) -->
-      <div id="quiz-result-panel" class="hidden mb-8 quiz-surface bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div id="quiz-result-panel" class="hidden mb-8 landscape-surface bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-6 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <span class="inline-block px-2.5 py-0.5 rounded-md bg-white/20 text-xs font-semibold uppercase tracking-wider mb-2">Kết quả bài làm</span>
@@ -749,7 +900,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- CỘT PHẢI: BẢNG ĐIỀU HƯỚNG MATRIX 1 -> 50 -->
-        <aside class="lg:col-span-4 lg:order-2 lg:sticky lg:top-20 quiz-surface bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <aside class="lg:col-span-4 lg:order-2 lg:sticky lg:top-20 landscape-surface bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
           <div class="flex items-center justify-between mb-3">
             <h3 class="font-bold text-slate-900 text-base">Bảng câu hỏi (1 - 50)</h3>
             <span id="quiz-progress-text" class="quiz-chapter-badge text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">
@@ -814,7 +965,7 @@
           </div>
 
           <!-- Nút nộp bài lớn ở cuối danh sách câu hỏi -->
-          <div id="bottom-submit-wrapper" class="quiz-surface bg-white rounded-2xl border border-slate-200 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div id="bottom-submit-wrapper" class="landscape-surface bg-white rounded-2xl border border-slate-200 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="text-sm text-slate-600">
               Kiểm tra kỹ các câu chưa làm trên bảng điều hướng (1 - 50) trước khi nộp bài nhé!
             </div>
@@ -831,7 +982,7 @@
          MÀN HÌNH 3: CÂU HỎI ĐÃ LƯU (SAVED QUESTIONS SCREEN)
          ------------------------------------------------------------------- -->
     <section id="screen-saved" class="hidden max-w-4xl mx-auto">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-6">
+      <div class="landscape-surface bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <div class="flex items-center gap-2">
@@ -845,13 +996,13 @@
 
           <div class="flex flex-wrap items-center gap-3">
             <!-- Công tắc Toggle Hiện/Ẩn đáp án đúng -->
-            <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
+            <label class="landscape-subcard inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
               <input type="checkbox" id="toggle-saved-answers" onchange="renderSavedScreen()" class="sr-only peer">
               <div class="relative w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
               <span class="text-xs font-bold text-slate-700">Hiện đáp án đúng</span>
             </label>
 
-            <button onclick="navigateTo('home')" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">
+            <button onclick="navigateTo('home')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition cursor-pointer">
               Quay về trang chủ
             </button>
           </div>
@@ -2043,7 +2194,7 @@
         desc: 'Thảo nguyên xanh mát & hương hoa nhẹ nhàng'
       },
       starry: {
-        icon: '🌌',
+        icon: '✨',
         desc: 'Bầu trời sao huyền bí & kính mờ dịu mắt'
       }
     };
@@ -2104,7 +2255,7 @@
         console.warn('Không thể khôi phục phiên làm bài cũ:', e);
       }
 
-      // 4. Khôi phục giao diện phong cảnh yêu thích từ localStorage
+      // 4. Khôi phục không gian ôn thi yêu thích & áp dụng Live Preview toàn trang
       try {
         const savedTheme = localStorage.getItem(STORAGE_KEYS.QUIZ_THEME);
         if (savedTheme && QUIZ_THEME_CONFIG[savedTheme]) {
@@ -2113,7 +2264,7 @@
       } catch (e) {
         appState.quizTheme = 'beach';
       }
-      syncThemeSwitcherUI(appState.quizTheme);
+      setQuizTheme(appState.quizTheme);
 
       updateSavedBadges();
       renderHomeScreen();
@@ -2121,7 +2272,7 @@
 
     /**
      * =========================================================================
-     * QUẢN LÝ GIAO DIỆN PHONG CẢNH TƯƠNG TÁC & HIỆU ỨNG BUNG HẠT
+     * QUẢN LÝ PHONG CẢNH TƯƠNG TÁC (LIVE PREVIEW TRANG CHỦ + PHÒNG THI)
      * =========================================================================
      */
     function setQuizTheme(themeKey) {
@@ -2134,11 +2285,9 @@
         // Bỏ qua nếu trình duyệt chặn storage
       }
 
+      // Áp dụng trực tiếp lên toàn trang (Live Preview ở Home + Quiz + Saved)
+      document.body.setAttribute('data-quiz-theme', themeKey);
       syncThemeSwitcherUI(themeKey);
-
-      if (appState.currentScreen === 'quiz') {
-        document.body.setAttribute('data-quiz-theme', themeKey);
-      }
     }
 
     function syncThemeSwitcherUI(themeKey) {
@@ -2148,6 +2297,14 @@
       if (iconEl) iconEl.textContent = cfg.icon;
       if (descEl) descEl.textContent = cfg.desc;
 
+      // Đồng bộ 3 thẻ chọn trên Trang chủ (Home Screen)
+      document.querySelectorAll('[data-home-theme-card]').forEach(card => {
+        const isActive = card.getAttribute('data-home-theme-card') === themeKey;
+        card.classList.toggle('active', isActive);
+        card.setAttribute('aria-checked', isActive ? 'true' : 'false');
+      });
+
+      // Đồng bộ thanh gạt Segmented Control trên Màn hình Làm bài (Quiz Screen)
       document.querySelectorAll('[data-theme-btn]').forEach(btn => {
         const isActive = btn.getAttribute('data-theme-btn') === themeKey;
         btn.classList.toggle('active', isActive);
@@ -2162,7 +2319,6 @@
       const layer = document.getElementById('quiz-particle-layer');
       if (!layer) return;
 
-      // Xác định tọa độ con trỏ chuột / ngón tay chạm
       let originX = 0;
       let originY = 0;
 
@@ -2188,10 +2344,9 @@
 
       if (theme === 'beach') {
         // CHẾ ĐỘ 1: BỜ CÁT TRẮNG -> Sinh vật hải sản nảy lên xung quanh vị trí bấm
-        const seaCreatures = ['🦐', '🦀', '🦑', '🐚', '🐟', '🐠'];
+        const seaCreatures = ['🦐', '🦀', '🦑', '🐚', '🐟'];
         const count = 11;
 
-        // Vòng gợn sóng nước nhẹ tại điểm bấm
         createGlowRipple(layer, originX, originY, 'rgba(56, 189, 248, 0.45)', 'rgba(253, 224, 71, 0.25)', 95, 650);
 
         for (let i = 0; i < count; i++) {
@@ -2206,12 +2361,12 @@
           el.style.top = `${originY}px`;
           layer.appendChild(el);
 
-          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.35; // Hướng bắn tung lên trên & tỏa 2 bên
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.35;
           const speed = 65 + Math.random() * 95;
           const peakX = Math.cos(angle) * speed;
           const peakY = Math.sin(angle) * speed - 20;
           const endX = peakX * 1.35;
-          const endY = peakY + 48 + Math.random() * 35; // Rơi nhẹ theo trọng lực như nảy khỏi mặt sóng
+          const endY = peakY + 48 + Math.random() * 35;
           const rotEnd = (Math.random() - 0.5) * 90;
           const duration = 820 + Math.random() * 320;
 
@@ -2230,7 +2385,7 @@
           }
         }
       } else if (theme === 'meadow') {
-        // CHẾ ĐỘ 2: THẢO NGUYÊN HOA -> Hoa hồng, hoa ly, hoa hướng dương, hoa tulip nở bung bay theo gió
+        // CHẾ ĐỘ 2: THẢO NGUYÊN ĐẦY HOA -> Hoa hồng, hoa ly, hoa hướng dương, hoa tulip nở bung
         const flowers = ['🌹', '🪷', '🌻', '🌷'];
         const count = 12;
 
@@ -2270,7 +2425,7 @@
           }
         }
       } else if (theme === 'starry') {
-        // CHẾ ĐỘ 3: BẦU TRỜI SAO -> Sao vàng lấp lánh, sao băng & ánh sáng lung linh tỏa rộng
+        // CHẾ ĐỘ 3: BẦU TRỜI SAO -> Sao vàng lấp lánh, sao băng tỏa rộng
         createGlowRipple(layer, originX, originY, 'rgba(253, 224, 71, 0.55)', 'rgba(129, 140, 248, 0.35)', 150, 820);
 
         const starPool = ['✨', '⭐', '🌟', '✨'];
@@ -2490,10 +2645,13 @@
       document.getElementById('screen-quiz').classList.add('hidden');
       document.getElementById('screen-saved').classList.add('hidden');
 
+      // Giữ đồng bộ phong cảnh đã chọn xuyên suốt tất cả màn hình
+      document.body.setAttribute('data-quiz-theme', appState.quizTheme);
+      syncThemeSwitcherUI(appState.quizTheme);
+
       const navHomeBtn = document.getElementById('nav-home-btn');
       if (screen === 'home') {
         navHomeBtn.classList.add('hidden');
-        document.body.removeAttribute('data-quiz-theme');
         renderHomeScreen();
       } else {
         navHomeBtn.classList.remove('hidden');
@@ -2502,12 +2660,9 @@
       if (screen === 'home') {
         document.getElementById('screen-home').classList.remove('hidden');
       } else if (screen === 'quiz') {
-        document.body.setAttribute('data-quiz-theme', appState.quizTheme);
-        syncThemeSwitcherUI(appState.quizTheme);
         document.getElementById('screen-quiz').classList.remove('hidden');
         renderQuizScreen();
       } else if (screen === 'saved') {
-        document.body.removeAttribute('data-quiz-theme');
         document.getElementById('screen-saved').classList.remove('hidden');
         renderSavedScreen();
       }
@@ -2555,7 +2710,7 @@
           ? `${basePerChap}–${basePerChap + 1} câu/đề`
           : `${basePerChap} câu/đề`;
         return `
-          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-sm">
+          <div class="landscape-subcard flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-sm">
             <span class="font-semibold text-slate-800 truncate pr-2">${escapeHtml(chap)}</span>
             <span class="text-xs font-medium text-slate-500 shrink-0">
               <strong class="text-slate-800">${count}</strong> câu (${quotaLabel})
@@ -2737,7 +2892,7 @@
         const pct = Math.round((st.correct / st.total) * 100);
         const barColor = pct >= 80 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-rose-500';
         return `
-          <div class="quiz-subcard p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="landscape-subcard p-3.5 rounded-xl bg-slate-50 border border-slate-200">
             <div class="text-xs font-bold text-slate-700 truncate mb-1">${escapeHtml(chap)}</div>
             <div class="flex items-baseline justify-between mb-1.5">
               <span class="text-base font-extrabold text-slate-900">${st.correct}/${st.total} câu</span>
@@ -2774,7 +2929,7 @@
       }).join('');
 
       container.innerHTML = html || `
-        <div class="quiz-surface bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">
+        <div class="landscape-surface bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">
           Không có câu hỏi nào phù hợp với bộ lọc hiện tại.
         </div>
       `;
@@ -2850,13 +3005,13 @@
         feedbackHtml = `
           <div class="mt-4 pt-3.5 border-t border-slate-100 text-xs sm:text-sm">
             <div class="mb-1">${resultLabel}</div>
-            ${q.explanation ? `<p class="quiz-subcard text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70 mt-2"><strong class="text-slate-800">Giải thích:</strong> ${escapeHtml(q.explanation)}</p>` : ''}
+            ${q.explanation ? `<p class="landscape-subcard text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70 mt-2"><strong class="text-slate-800">Giải thích:</strong> ${escapeHtml(q.explanation)}</p>` : ''}
           </div>
         `;
       }
 
       return `
-        <article id="question-card-${q.instanceId}" class="quiz-surface bg-white rounded-2xl border ${cardBorderClass} shadow-sm p-5 sm:p-6">
+        <article id="question-card-${q.instanceId}" class="landscape-surface bg-white rounded-2xl border ${cardBorderClass} shadow-sm p-5 sm:p-6">
           <!-- Header thẻ câu hỏi -->
           <div class="flex items-start justify-between gap-3 mb-3.5">
             <div class="flex flex-wrap items-center gap-2">
@@ -3011,7 +3166,7 @@
       if (allSavedQuestions.length === 0) {
         filterBar.innerHTML = '';
         listContainer.innerHTML = `
-          <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+          <div class="landscape-surface bg-white rounded-2xl border border-slate-200 p-12 text-center">
             <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto mb-4">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
@@ -3039,7 +3194,7 @@
           <button
             onclick="setSavedChapterFilter('${escapeAttr(chap)}')"
             class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-              isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              isActive ? 'bg-indigo-600 text-white' : 'quiz-secondary-btn bg-slate-100 text-slate-700 hover:bg-slate-200'
             }"
           >
             ${escapeHtml(label)}
@@ -3065,16 +3220,16 @@
 
           if (showAnswers) {
             if (isRight) {
-              styleClass = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+              styleClass = 'quiz-option-correct border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
               badgeClass = 'bg-emerald-600 text-white';
               tag = `<span class="ml-auto text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">Đáp án đúng</span>`;
             } else if (isPicked) {
-              styleClass = 'border-rose-400 bg-rose-50 text-rose-900';
+              styleClass = 'quiz-option-wrong border-rose-400 bg-rose-50 text-rose-900';
               badgeClass = 'bg-rose-600 text-white';
               tag = `<span class="ml-auto text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">Bạn chọn thử</span>`;
             }
           } else if (isPicked) {
-            styleClass = 'border-indigo-600 bg-indigo-50 text-indigo-950';
+            styleClass = 'quiz-option-selected border-indigo-600 bg-indigo-50 text-indigo-950';
             badgeClass = 'bg-indigo-600 text-white';
           }
 
@@ -3082,9 +3237,9 @@
             <button
               type="button"
               onclick="selectSavedPracticeAnswer(${JSON.stringify(q.id)}, '${key}')"
-              class="w-full text-left p-3 rounded-xl border transition flex items-center gap-3 cursor-pointer ${styleClass}"
+              class="quiz-option-btn w-full text-left p-3 rounded-xl border transition flex items-center gap-3 cursor-pointer ${styleClass}"
             >
-              <span class="w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 ${badgeClass}">${key}</span>
+              <span class="quiz-option-badge w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 ${badgeClass}">${key}</span>
               <span class="text-sm">${escapeHtml(q.options[key] || '')}</span>
               ${tag}
             </button>
@@ -3092,10 +3247,10 @@
         }).join('');
 
         return `
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="landscape-surface bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
             <div class="flex items-center justify-between gap-3 mb-3">
               <div class="flex items-center gap-2">
-                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">
+                <span class="quiz-chapter-badge px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">
                   ${escapeHtml(q.chapter || 'Chương chung')}
                 </span>
                 <span class="text-xs font-bold text-slate-400">#${idx + 1} (Câu số ${q.id})</span>
@@ -3103,7 +3258,7 @@
 
               <button
                 onclick="toggleSaveQuestion(${JSON.stringify(q.id)})"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition cursor-pointer"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-500 hover:bg-rose-500/10 border border-rose-300/60 transition cursor-pointer"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -3121,7 +3276,7 @@
             </div>
 
             ${showAnswers && q.explanation ? `
-              <div class="mt-3.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-600">
+              <div class="landscape-subcard mt-3.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-600">
                 <strong class="text-slate-800">Giải thích:</strong> ${escapeHtml(q.explanation)}
               </div>
             ` : ''}
