@@ -1,3 +1,8 @@
+
+
+
+Biểu tượng HTML
+index
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -2404,5 +2409,795 @@
 
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
+
+  <!-- =========================================================================
+       MODULE MÀN HÌNH MỞ ĐẦU (INTRO OVERLAY) - LỚP PHỦ TOÀN MÀN HÌNH
+       =========================================================================
+       HƯỚNG DẪN GẮN FILE ẢNH & VIDEO CỦA BẠN:
+       1. Cách nhanh nhất: Tải 2 file đính kèm lên GitHub cùng thư mục với
+          file index.html này và đặt tên lần lượt là:
+          - File ảnh Ronaldo : ronaldo.jpg
+          - File video phạt  : video.mp4
+       2. Hoặc sửa trực tiếp đường dẫn / tên file trong 2 thẻ sau ở bên dưới:
+          - Tìm thẻ <img id="ronaldo-img" src="ronaldo.jpg" ...> để đổi tên/link ảnh
+          - Tìm thẻ <video id="punish-video" src="video.mp4" ...> để đổi tên/link video
+       ========================================================================= -->
+
+  <style>
+    /* Khóa cuộn trang chính phía sau khi màn hình Intro đang mở */
+    body.intro-lock-scroll {
+      overflow: hidden !important;
+      height: 100vh !important;
+    }
+
+    /* Lớp phủ toàn màn hình đè lên toàn bộ trang web hiện tại */
+    #intro-overlay {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 9999 !important;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background: radial-gradient(circle at 50% 45%, #102a24 0%, #09171e 60%, #04090d 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: opacity 0.7s ease, visibility 0.7s ease;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    #intro-overlay.intro-fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Canvas vẽ vườn hoa nở rộ toàn màn hình */
+    #intro-flower-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Lớp phủ làm dịu ánh sáng nhẹ khi chuyển sang bước chọn / xem ảnh / xem video */
+    #intro-backdrop-dim {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 9, 14, 0.35);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      opacity: 0;
+      transition: opacity 0.5s ease, background 0.5s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    #intro-backdrop-dim.intro-active {
+      opacity: 1;
+    }
+
+    #intro-backdrop-dim.intro-theater {
+      opacity: 1;
+      background: rgba(2, 4, 8, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* Khung chứa nội dung trung tâm */
+    .intro-stage {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 820px;
+      padding: 1.25rem;
+      padding-bottom: 4.5rem; /* Chừa khoảng trống cho Footer */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    /* Trạng thái ẩn/hiện mượt mà cho từng bước */
+    .intro-step {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .intro-hidden {
+      display: none !important;
+    }
+
+    .intro-pre-enter {
+      opacity: 0;
+      transform: translateY(22px) scale(0.95);
+      pointer-events: none;
+    }
+
+    .intro-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* BƯỚC 1: Hộp lời chào sau khi hoa nở */
+    .intro-welcome-card {
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), 0 0 40px rgba(251, 191, 36, 0.18);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 1.5rem;
+      padding: 2rem 1.75rem;
+      max-width: 640px;
+      width: 100%;
+    }
+
+    .intro-welcome-title {
+      font-size: clamp(1.55rem, 4.2vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.3;
+      margin: 0 0 1.6rem 0;
+      background: linear-gradient(135deg, #ffffff 0%, #fde68a 50%, #f9a8d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.45));
+    }
+
+    /* Các nút bấm chung */
+    .intro-btn {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 0.9rem 2.1rem;
+      border-radius: 9999px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .intro-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      filter: brightness(1.06);
+    }
+
+    .intro-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .intro-btn-primary {
+      background: linear-gradient(135deg, #f59e0b 0%, #ec4899 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.5);
+    }
+
+    /* BƯỚC 2: Hai nút lựa chọn đối xứng Trái - Phải */
+    .intro-choice-prompt {
+      color: #f8fafc;
+      font-size: clamp(1.15rem, 3vw, 1.5rem);
+      font-weight: 700;
+      margin-bottom: 1.75rem;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+    }
+
+    .intro-choice-group {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .intro-btn-left {
+      flex: 1;
+      min-width: 165px;
+      padding: 1.05rem 1.5rem;
+      border-radius: 1rem;
+      background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);
+      color: #ffffff;
+      border: 1px solid rgba(254, 202, 202, 0.35);
+      box-shadow: 0 12px 28px -6px rgba(239, 68, 68, 0.55);
+    }
+
+    .intro-btn-right {
+      flex: 1;
+      min-width: 165px;
+      padding: 1.05rem 1.5rem;
+      border-radius: 1rem;
+      background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+      color: #ffffff;
+      border: 1px solid rgba(167, 243, 208, 0.4);
+      box-shadow: 0 12px 28px -6px rgba(16, 185, 129, 0.55);
+    }
+
+    /* Responsive trên điện thoại: Xếp dọc cân đối, vừa ngón tay bấm */
+    @media (max-width: 639px) {
+      .intro-choice-group {
+        flex-direction: column;
+        max-width: 310px;
+        gap: 1rem;
+      }
+      .intro-btn-left,
+      .intro-btn-right {
+        width: 100%;
+      }
+    }
+
+    /* KẾT QUẢ BÊN PHẢI: Ảnh Cristiano Ronaldo SIUUU */
+    .intro-ronaldo-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.1rem;
+    }
+
+    .intro-ronaldo-frame {
+      position: relative;
+      border-radius: 1.25rem;
+      padding: 6px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b, #10b981);
+      box-shadow: 0 20px 50px rgba(251, 191, 36, 0.4);
+      animation: introRonaldoZoom 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    #ronaldo-img {
+      display: block;
+      width: auto;
+      max-width: min(84vw, 380px);
+      max-height: 56vh;
+      object-fit: cover;
+      border-radius: 1rem;
+      background: #0f172a;
+    }
+
+    .intro-ronaldo-caption {
+      font-size: clamp(1.2rem, 3.5vw, 1.65rem);
+      font-weight: 800;
+      color: #fde047;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
+      margin: 0;
+    }
+
+    @keyframes introRonaldoZoom {
+      0% {
+        opacity: 0;
+        transform: scale(0.78);
+      }
+      18% {
+        opacity: 1;
+        transform: scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1.08);
+      }
+    }
+
+    /* KẾT QUẢ BÊN TRÁI: Trình phát video phạt (Không controls, không tua) */
+    .intro-video-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .intro-video-frame {
+      position: relative;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      border: 2px solid rgba(248, 113, 113, 0.55);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+      background: #000000;
+    }
+
+    /* Lớp khiên vô hình chặn mọi thao tác click/tua trên video */
+    .intro-video-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background: transparent;
+    }
+
+    #punish-video {
+      display: block;
+      max-width: 92vw;
+      max-height: 74vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .intro-video-note {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #fca5a5;
+      background: rgba(127, 29, 29, 0.55);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      padding: 0.4rem 1rem;
+      border-radius: 9999px;
+    }
+
+    /* FOOTER CỐ ĐỊNH Ở MÉP DƯỚI MÀN HÌNH MỞ ĐẦU */
+    .intro-footer {
+      position: absolute;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      width: max-content;
+      max-width: 92vw;
+      padding: 0.45rem 1.15rem;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #f8fafc;
+      font-size: clamp(0.8rem, 2.5vw, 0.95rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+
+  <!-- GIAO DIỆN HTML CỦA MÀN HÌNH MỞ ĐẦU -->
+  <div id="intro-overlay" role="dialog" aria-modal="true" aria-label="Màn hình chào mừng">
+    <!-- Nền vườn hoa nở rộ -->
+    <canvas id="intro-flower-canvas"></canvas>
+    <div id="intro-backdrop-dim"></div>
+
+    <div class="intro-stage">
+      <!-- BƯỚC 1: LỜI CHÀO & NÚT "EM BIẾT RỒI Ạ" -->
+      <div id="intro-step-welcome" class="intro-step intro-pre-enter">
+        <div class="intro-welcome-card">
+          <h1 class="intro-welcome-title">Chào mừng tới với lãnh địa của lớp trưởng</h1>
+          <button type="button" id="intro-btn-ack" class="intro-btn intro-btn-primary">
+            Em biết rồi ạ
+          </button>
+        </div>
+      </div>
+
+      <!-- BƯỚC 2: HAI LỰA CHỌN ĐỐI XỨNG (TRÁI: "học cc" | PHẢI: "Dạ anh em học") -->
+      <div id="intro-step-choice" class="intro-step intro-hidden">
+        <p class="intro-choice-prompt">Hôm nay tinh thần ôn thi thế nào?</p>
+        <div class="intro-choice-group">
+          <!-- Lựa chọn BÊN TRÁI -->
+          <button type="button" id="intro-btn-left" class="intro-btn intro-btn-left">
+            học cc
+          </button>
+
+          <!-- Lựa chọn BÊN PHẢI -->
+          <button type="button" id="intro-btn-right" class="intro-btn intro-btn-right">
+            Dạ anh em học
+          </button>
+        </div>
+      </div>
+
+      <!-- NHÁNH BÊN PHẢI: ẢNH RONALDO & LỜI KHEN -->
+      <div id="intro-step-ronaldo" class="intro-step intro-hidden">
+        <div class="intro-ronaldo-box">
+          <div class="intro-ronaldo-frame">
+            <!-- ===============================================================
+                 THAY TÊN FILE ẢNH HOẶC LINK ẢNH RONALDO CỦA BẠN VÀO THUỘC TÍNH src
+                 =============================================================== -->
+            <img
+              id="ronaldo-img"
+              src="ronaldo.jpg"
+              alt="Cristiano Ronaldo SIUUU"
+            />
+          </div>
+          <p class="intro-ronaldo-caption">Ngoan lắm, SIUUU! Vào làm đề thôi...</p>
+        </div>
+      </div>
+
+      <!-- NHÁNH BÊN TRÁI: VIDEO PHẠT (KHÔNG CONTROLS, PHẢI XEM HẾT 100%) -->
+      <div id="intro-step-video" class="intro-step intro-hidden">
+        <div class="intro-video-wrapper">
+          <div class="intro-video-frame">
+            <div class="intro-video-shield" title="Xem hết video để vào làm đề"></div>
+            <!-- ===============================================================
+                 THAY TÊN FILE VIDEO CỦA BẠN VÀO THUỘC TÍNH src BÊN DƯỚI
+                 (Lưu ý: Cố tình không đặt thuộc tính controls để chống tua)
+                 =============================================================== -->
+            <video
+              id="punish-video"
+              src="video.mp4"
+              playsinline
+              preload="auto"
+            ></video>
+          </div>
+          <div id="intro-video-status" class="intro-video-note">
+            Xem hết video rồi mới được vào làm đề nhé!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER LUÔN HIỂN THỊ Ở SÁT MÉP DƯỚI MÀN HÌNH MỞ ĐẦU -->
+    <footer class="intro-footer">
+      Anh lớp trưởng đẹp trai đã làm ra code này
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const overlay = document.getElementById('intro-overlay');
+      if (!overlay) return;
+
+      // Khóa cuộn trang chính phía sau ngay khi mở trang
+      document.body.classList.add('intro-lock-scroll');
+
+      const canvas = document.getElementById('intro-flower-canvas');
+      const ctx = canvas.getContext('2d');
+      const backdropDim = document.getElementById('intro-backdrop-dim');
+
+      const stepWelcome = document.getElementById('intro-step-welcome');
+      const stepChoice = document.getElementById('intro-step-choice');
+      const stepRonaldo = document.getElementById('intro-step-ronaldo');
+      const stepVideo = document.getElementById('intro-step-video');
+
+      const btnAck = document.getElementById('intro-btn-ack');
+      const btnLeft = document.getElementById('intro-btn-left');
+      const btnRight = document.getElementById('intro-btn-right');
+
+      const ronaldoImg = document.getElementById('ronaldo-img');
+      const punishVideo = document.getElementById('punish-video');
+      const videoStatus = document.getElementById('intro-video-status');
+
+      let animationFrameId = null;
+      let isIntroClosed = false;
+
+      /* =====================================================================
+         1. HIỆU ỨNG CANVAS VƯỜN HOA NỞ RỘ KHẮP MÀN HÌNH
+         ===================================================================== */
+      const FLOWER_PALETTES = [
+        { outer: '#ff4d8d', inner: '#ffb3d1', center: '#fde047' }, // Hồng anh đào rực
+        { outer: '#f97316', inner: '#fed7aa', center: '#7c2d12' }, // Cam hướng dương
+        { outer: '#ec4899', inner: '#fbcfe8', center: '#fef08a' }, // Hồng sen
+        { outer: '#a855f7', inner: '#e9d5ff', center: '#fde047' }, // Tím oải hương
+        { outer: '#f43f5e', inner: '#fecdd3', center: '#fef9c3' }, // Đỏ hồng nhung
+        { outer: '#eab308', inner: '#fef08a', center: '#92400e' }, // Vàng mai rực rỡ
+        { outer: '#38bdf8', inner: '#bae6fd', center: '#fde047' }  // Xanh thiên thanh
+      ];
+
+      let flowers = [];
+      let sparkles = [];
+      let width = 0;
+      let height = 0;
+
+      function resizeGarden() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function createGardenElements() {
+        flowers = [];
+        sparkles = [];
+
+        // Số lượng bông hoa tự điều chỉnh theo diện tích màn hình (Mobile ~32 bông, Desktop ~65 bông)
+        const area = width * height;
+        const flowerCount = Math.max(30, Math.min(72, Math.floor(area / 22000)));
+
+        for (let i = 0; i < flowerCount; i++) {
+          const palette = FLOWER_PALETTES[i % FLOWER_PALETTES.length];
+          const x = Math.random() * width;
+          const y = Math.random() * height;
+          const maxRadius = (width < 640 ? 22 : 28) + Math.random() * 26;
+          const petals = 5 + Math.floor(Math.random() * 4); // 5 đến 8 cánh hoa
+          const delay = (i / flowerCount) * 1.15 + Math.random() * 0.25; // Nở lan tỏa trong ~1.4s đầu
+          const duration = 0.65 + Math.random() * 0.35;
+
+          flowers.push({
+            x,
+            y,
+            maxRadius,
+            petals,
+            palette,
+            delay,
+            duration,
+            rotation: Math.random() * Math.PI * 2,
+            swaySpeed: 0.8 + Math.random() * 1.2,
+            swayPhase: Math.random() * Math.PI * 2,
+            hasStem: y > height * 0.45 && Math.random() > 0.35
+          });
+        }
+
+        // Sắp xếp hoa nhỏ vẽ trước, hoa lớn vẽ sau để tạo chiều sâu
+        flowers.sort((a, b) => a.maxRadius - b.maxRadius);
+
+        // Các hạt phấn hoa / đom đóm lấp lánh bay nhẹ
+        const sparkleCount = width < 640 ? 28 : 50;
+        for (let i = 0; i < sparkleCount; i++) {
+          sparkles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 1.2 + Math.random() * 2.4,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: -0.2 - Math.random() * 0.45,
+            alpha: 0.3 + Math.random() * 0.7,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function easeOutBack(t) {
+        const c1 = 1.70158;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      }
+
+      function drawFlower(f, elapsed) {
+        if (elapsed < f.delay) return;
+        const rawProgress = Math.min(1, (elapsed - f.delay) / f.duration);
+        const scale = Math.max(0, easeOutBack(rawProgress));
+        const r = f.maxRadius * scale;
+        if (r <= 0.5) return;
+
+        const sway = Math.sin(elapsed * f.swaySpeed + f.swayPhase) * 0.08;
+
+        ctx.save();
+        ctx.translate(f.x, f.y);
+
+        // Vẽ cành và lá xanh cho các bông hoa ở nửa dưới màn hình
+        if (f.hasStem) {
+          const stemLen = Math.min(height - f.y + 20, f.maxRadius * 2.6) * Math.min(1, rawProgress * 1.3);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(Math.sin(f.swayPhase) * 14, stemLen * 0.5, 0, stemLen);
+          ctx.strokeStyle = 'rgba(34, 197, 94, 0.55)';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          // Chiếc lá nhỏ
+          if (rawProgress > 0.4) {
+            ctx.save();
+            ctx.translate(0, stemLen * 0.48);
+            ctx.rotate(f.swayPhase > 3 ? 0.55 : -0.55);
+            ctx.beginPath();
+            ctx.ellipse(10 * scale, 0, 11 * scale, 5 * scale, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(22, 163, 74, 0.72)';
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        ctx.rotate(f.rotation + sway);
+
+        // Vẽ các cánh hoa tỏa tròn
+        for (let p = 0; p < f.petals; p++) {
+          ctx.save();
+          ctx.rotate((p * Math.PI * 2) / f.petals);
+
+          const grad = ctx.createRadialGradient(0, -r * 0.25, r * 0.08, 0, -r * 0.55, r * 0.65);
+          grad.addColorStop(0, f.palette.inner);
+          grad.addColorStop(1, f.palette.outer);
+
+          ctx.beginPath();
+          ctx.ellipse(0, -r * 0.52, r * 0.34, r * 0.54, 0, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.globalAlpha = 0.92;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Nhụy hoa phát sáng nhẹ
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+        ctx.fillStyle = f.palette.center;
+        ctx.globalAlpha = 1;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.11, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      const startTime = performance.now();
+      let welcomeShown = false;
+
+      function renderGardenLoop(now) {
+        if (isIntroClosed) return;
+        const elapsed = (now - startTime) / 1000;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Vẽ toàn bộ vườn hoa
+        for (let i = 0; i < flowers.length; i++) {
+          drawFlower(flowers[i], elapsed);
+        }
+
+        // Vẽ các hạt phấn hoa bay lơ lửng
+        for (let i = 0; i < sparkles.length; i++) {
+          const s = sparkles[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          if (s.y < -10) s.y = height + 10;
+          if (s.x < -10) s.x = width + 10;
+          if (s.x > width + 10) s.x = -10;
+
+          const twinkle = 0.45 + 0.55 * Math.sin(elapsed * 3 + s.phase);
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(254, 240, 138, ${s.alpha * twinkle})`;
+          ctx.fill();
+        }
+
+        // Sau 1.7 giây hoa nở rộ xong -> Hiển thị dòng chữ chào mừng + nút "Em biết rồi ạ"
+        if (!welcomeShown && elapsed >= 1.7) {
+          welcomeShown = true;
+          stepWelcome.classList.remove('intro-pre-enter');
+          stepWelcome.classList.add('intro-visible');
+        }
+
+        animationFrameId = requestAnimationFrame(renderGardenLoop);
+      }
+
+      resizeGarden();
+      createGardenElements();
+      animationFrameId = requestAnimationFrame(renderGardenLoop);
+
+      window.addEventListener('resize', () => {
+        if (!isIntroClosed) {
+          resizeGarden();
+        }
+      });
+
+      /* =====================================================================
+         2. ĐIỀU PHỐI LUỒNG TƯƠNG TÁC CÁC BƯỚC
+         ===================================================================== */
+      function switchStep(hideEl, showEl) {
+        hideEl.classList.remove('intro-visible');
+        hideEl.classList.add('intro-hidden');
+
+        showEl.classList.remove('intro-hidden');
+        showEl.classList.add('intro-pre-enter');
+        // Kích hoạt transition mượt
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            showEl.classList.remove('intro-pre-enter');
+            showEl.classList.add('intro-visible');
+          });
+        });
+      }
+
+      // Đóng hoàn toàn màn hình Intro để vào Trang chủ làm đề
+      function closeIntroAndEnterQuiz() {
+        if (isIntroClosed) return;
+        isIntroClosed = true;
+
+        if (animationFrameId) {
+          cancelAnimationFrame(animationFrameId);
+        }
+
+        overlay.classList.add('intro-fade-out');
+        document.body.classList.remove('intro-lock-scroll');
+
+        setTimeout(() => {
+          overlay.style.display = 'none';
+        }, 750);
+      }
+
+      // BƯỚC 1 -> BƯỚC 2: Bấm "Em biết rồi ạ"
+      btnAck.addEventListener('click', () => {
+        backdropDim.classList.add('intro-active');
+        switchStep(stepWelcome, stepChoice);
+      });
+
+      // BƯỚC 2 -> LỰA CHỌN BÊN PHẢI: "Dạ anh em học"
+      btnRight.addEventListener('click', () => {
+        backdropDim.classList.add('intro-active');
+        switchStep(stepChoice, stepRonaldo);
+
+        // Dự phòng nếu chưa gắn đúng file ảnh thì vẫn hiện khung đẹp và tự vào đề sau 2.8s
+        ronaldoImg.onerror = function () {
+          this.alt = 'Chưa tìm thấy file ronaldo.jpg - Hãy đặt ảnh cùng thư mục index.html';
+        };
+
+        // Hiển thị ảnh Ronaldo trong 2.8 giây rồi tự động vào Trang chủ làm đề
+        setTimeout(() => {
+          closeIntroAndEnterQuiz();
+        }, 2800);
+      });
+
+      // BƯỚC 2 -> LỰA CHỌN BÊN TRÁI: "học cc"
+      btnLeft.addEventListener('click', () => {
+        backdropDim.classList.add('intro-theater');
+        switchStep(stepChoice, stepVideo);
+
+        // Đảm bảo không có thanh điều khiển và bật tiếng đầy đủ
+        punishVideo.controls = false;
+        punishVideo.muted = false;
+        punishVideo.currentTime = 0;
+
+        // Chặn chuột phải và phím tắt tua nhanh video
+        punishVideo.addEventListener('contextmenu', (e) => e.preventDefault());
+        const blockSeekKeys = (e) => {
+          if (['ArrowLeft', 'ArrowRight', ' ', 'k', 'j', 'l', 'MediaTrackNext'].includes(e.key)) {
+            e.preventDefault();
+          }
+        };
+        window.addEventListener('keydown', blockSeekKeys);
+
+        // Chống trường hợp người dùng mở DevTools kéo currentTime
+        let lastValidTime = 0;
+        punishVideo.addEventListener('timeupdate', () => {
+          if (!punishVideo.seeking && punishVideo.currentTime - lastValidTime < 1.2) {
+            lastValidTime = punishVideo.currentTime;
+          }
+        });
+        punishVideo.addEventListener('seeking', () => {
+          if (Math.abs(punishVideo.currentTime - lastValidTime) > 0.5) {
+            punishVideo.currentTime = lastValidTime;
+          }
+        });
+
+        // BẮT BUỘC: Chỉ khi video chạy hết 100% (sự kiện ended) mới đóng Intro
+        punishVideo.addEventListener(
+          'ended',
+          () => {
+            window.removeEventListener('keydown', blockSeekKeys);
+            closeIntroAndEnterQuiz();
+          },
+          { once: true }
+        );
+
+        // Xử lý nếu trình duyệt chặn autoplay có tiếng hoặc chưa tìm thấy file video.mp4
+        const playPromise = punishVideo.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(() => {
+            videoStatus.textContent = 'Chạm vào màn hình để bắt đầu phát video!';
+            const resumeOnTap = () => {
+              punishVideo.muted = false;
+              punishVideo.play();
+              videoStatus.textContent = 'Xem hết video rồi mới được vào làm đề nhé!';
+              overlay.removeEventListener('click', resumeOnTap);
+            };
+            overlay.addEventListener('click', resumeOnTap);
+          });
+        }
+
+        punishVideo.onerror = () => {
+          videoStatus.innerHTML =
+            'Không tìm thấy file <strong>video.mp4</strong>. Hãy đặt file video cùng thư mục với index.html! ' +
+            '<button type="button" id="intro-fallback-enter" style="margin-left:8px;padding:3px 10px;border-radius:6px;background:#ef4444;color:#fff;border:none;cursor:pointer;font-weight:700;">Vào tạm trang đề</button>';
+          const fbBtn = document.getElementById('intro-fallback-enter');
+          if (fbBtn) fbBtn.addEventListener('click', closeIntroAndEnterQuiz);
+        };
+      });
+    })();
+  </script>
 </body>
 </html>
+Assembling the eighty-five question exam application file
